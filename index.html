@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f4ee">
+  <meta name="description" content="心动脱单盲盒手机端交互演示，支持投入联系方式、留言与模拟抽取。">
+  <title>心动盲盒｜1元起抽脱单盲盒</title>
+  <style>
+    :root {
+      --ink: #27232d;
+      --muted: #7f7887;
+      --paper: #f7f4ee;
+      --white: #fffefb;
+      --purple: #6550d8;
+      --purple-dark: #2c2347;
+      --male: #dcecff;
+      --male-ink: #27547e;
+      --male-btn: #286a9f;
+      --female: #ffe0e7;
+      --female-ink: #93465e;
+      --female-btn: #c75c7a;
+      --line: rgba(45, 35, 65, .1);
+      --shadow: 0 16px 40px rgba(53, 39, 77, .1);
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      color: var(--ink);
+      background: radial-gradient(circle at 15% 0%, rgba(208, 196, 255, .28), transparent 28rem), var(--paper);
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, textarea { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid rgba(101, 80, 216, .28); outline-offset: 3px; }
+    .app {
+      width: min(100%, 480px);
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: max(18px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+      overflow: hidden;
+    }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 800; letter-spacing: .04em; }
+    .brand-mark {
+      display: grid; place-items: center; width: 34px; height: 34px;
+      color: white; background: var(--purple-dark); border-radius: 12px;
+      transform: rotate(-5deg); box-shadow: 0 6px 14px rgba(44, 35, 71, .18);
+    }
+    .brand-mark svg { width: 19px; height: 19px; }
+    .nav-actions { display: flex; gap: 7px; }
+    .text-btn {
+      border: 1px solid var(--line); background: rgba(255,255,255,.55); color: #5e5668;
+      min-height: 34px; padding: 0 12px; border-radius: 999px; cursor: pointer;
+      font-size: 12px; font-weight: 650;
+    }
+    .text-btn:active { transform: scale(.96); }
+    .hero { position: relative; padding: 35px 4px 26px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px;
+      border-radius: 999px; background: #ece6ff; color: #6752bd;
+      font-size: 11px; font-weight: 750; letter-spacing: .08em;
+    }
+    .eyebrow::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #8069dc; }
+    h1 { margin: 14px 0 10px; font-size: clamp(34px, 9.5vw, 44px); line-height: 1.12; letter-spacing: -.055em; }
+    h1 .accent { position: relative; color: var(--purple); white-space: nowrap; }
+    h1 .accent::after {
+      content: ""; position: absolute; left: 2px; right: 2px; bottom: -5px; height: 7px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8'%3E%3Cpath d='M2 6C35 1 78 1 118 4' fill='none' stroke='%23b9a8ff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+    }
+    .hero p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .hero-sticker {
+      position: absolute; right: 0; top: 34px; width: 66px; height: 66px;
+      display: grid; place-items: center; border-radius: 50%; color: #6c52c5;
+      background: #fff8c9; border: 1px solid rgba(90,70,40,.08);
+      font-size: 12px; font-weight: 850; line-height: 1.25; text-align: center;
+      transform: rotate(9deg); box-shadow: 0 8px 20px rgba(80,60,30,.08);
+    }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; margin: 0 2px 13px; }
+    .section-heading h2 { margin: 0; font-size: 16px; letter-spacing: -.02em; }
+    .section-heading span { color: var(--muted); font-size: 11px; }
+    .gender-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .gender-card {
+      position: relative; min-width: 0; padding: 18px 13px 14px; overflow: hidden;
+      border: 1px solid rgba(255,255,255,.75); border-radius: 26px;
+      box-shadow: 0 10px 28px rgba(50,40,70,.07);
+    }
+    .gender-card.male { background: var(--male); color: var(--male-ink); }
+    .gender-card.female { background: var(--female); color: var(--female-ink); }
+    .gender-card::before {
+      content: ""; position: absolute; width: 120px; height: 120px; border-radius: 50%;
+      right: -55px; top: 46px; border: 1px solid currentColor; opacity: .09;
+      box-shadow: 0 0 0 20px currentColor;
+    }
+    .gender-tag { position: relative; display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 750; opacity: .75; }
+    .gender-tag svg { width: 13px; height: 13px; }
+    .gender-visual { position: relative; height: 116px; display: grid; place-items: center; }
+    .gender-visual .halo {
+      position: absolute; width: 86px; height: 86px; border-radius: 50%;
+      background: rgba(255,255,255,.56); border: 1px solid rgba(255,255,255,.8);
+    }
+    .gender-visual svg { position: relative; width: 82px; height: 82px; filter: drop-shadow(0 8px 8px rgba(50,40,60,.08)); }
+    .mini-heart { position: absolute; right: 10px; top: 9px; font-size: 16px; transform: rotate(12deg); }
+    .gender-card h3 { position: relative; margin: 0 0 5px; color: var(--ink); font-size: 20px; letter-spacing: -.04em; }
+    .gender-desc { position: relative; min-height: 40px; margin: 0 0 14px; font-size: 11px; line-height: 1.55; opacity: .74; }
+    .pool-count { font-weight: 850; opacity: 1; }
+    .card-actions { position: relative; display: grid; gap: 9px; }
+    .action-btn {
+      width: 100%; min-height: 45px; border-radius: 14px; border: 0; cursor: pointer;
+      font-size: 14px; font-weight: 800; transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .action-btn:active { transform: translateY(1px) scale(.98); }
+    .action-btn:disabled { opacity: .62; cursor: wait; }
+    .deposit-btn { background: rgba(255,255,255,.64); border: 1px solid rgba(255,255,255,.92); color: currentColor; }
+    .male .draw-btn { color: white; background: var(--male-btn); box-shadow: 0 8px 16px rgba(40,106,159,.2); }
+    .female .draw-btn { color: white; background: var(--female-btn); box-shadow: 0 8px 16px rgba(199,92,122,.2); }
+    .price { margin-left: 4px; font-size: 12px; font-weight: 650; opacity: .88; }
+    .how-it-works {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-top: 22px; padding: 17px 10px; background: rgba(255,255,255,.65);
+      border: 1px solid rgba(255,255,255,.85); border-radius: 20px;
+    }
+    .step { position: relative; text-align: center; }
+    .step:not(:last-child)::after { content: "·"; position: absolute; right: -5px; top: 8px; color: #c4bccb; }
+    .step b { display: block; margin-bottom: 4px; font-size: 12px; }
+    .step span { color: var(--muted); font-size: 10px; }
+    .step-num { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 3px; border-radius: 7px; background: #eee9fa; color: var(--purple); font-size: 10px; }
+    .footer-note { margin: 18px 8px 0; text-align: center; color: #9a939e; font-size: 10px; line-height: 1.7; }
+    .modal {
+      position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center;
+      padding: 20px 0 0; visibility: hidden; opacity: 0; transition: opacity .22s ease, visibility .22s ease;
+    }
+    .modal.open { visibility: visible; opacity: 1; }
+    .backdrop { position: absolute; inset: 0; background: rgba(30,24,39,.48); backdrop-filter: blur(5px); }
+    .sheet {
+      position: relative; width: min(100%, 480px); max-height: min(88vh, 760px); max-height: min(88dvh, 760px);
+      overflow-y: auto; overscroll-behavior: contain; padding: 12px 22px max(24px, env(safe-area-inset-bottom));
+      border-radius: 28px 28px 0 0; background: var(--white); box-shadow: 0 -16px 50px rgba(25,20,35,.18);
+      transform: translateY(30px); transition: transform .25s ease;
+    }
+    .modal.open .sheet { transform: translateY(0); }
+    .grabber { width: 38px; height: 4px; margin: 0 auto 19px; border-radius: 99px; background: #ded9e1; }
+    .close-btn {
+      position: absolute; right: 18px; top: 19px; width: 34px; height: 34px;
+      border: 0; border-radius: 50%; background: #f2eff2; color: #7a737e; cursor: pointer; font-size: 20px;
+    }
+    .sheet-kicker { margin: 0 0 7px; color: var(--purple); font-size: 11px; font-weight: 800; letter-spacing: .1em; }
+    .sheet h2 { margin: 0 42px 8px 0; font-size: 25px; letter-spacing: -.04em; }
+    .sheet-subtitle { margin: 0 0 22px; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .form-group { margin-top: 17px; }
+    .form-label { display: flex; justify-content: space-between; margin: 0 2px 8px; font-size: 13px; font-weight: 750; }
+    .form-label span { color: #aaa2ad; font-size: 11px; font-weight: 500; }
+    .field {
+      width: 100%; border: 1.5px solid #e8e3e9; border-radius: 15px; background: #faf8f8;
+      color: var(--ink); padding: 14px 15px; font-size: 15px; transition: border-color .2s, background .2s;
+    }
+    .field:focus { border-color: #a693ed; background: white; outline: 3px solid rgba(101,80,216,.08); }
+    .field::placeholder { color: #b5aeb8; }
+    textarea.field { min-height: 100px; resize: vertical; line-height: 1.55; }
+    .consent { display: flex; align-items: flex-start; gap: 9px; margin: 18px 2px; color: #817986; font-size: 11px; line-height: 1.55; }
+    .consent input { flex: 0 0 auto; width: 17px; height: 17px; margin: 0; accent-color: var(--purple); }
+    .primary-btn {
+      width: 100%; min-height: 51px; border: 0; border-radius: 16px; cursor: pointer;
+      background: var(--purple-dark); color: white; font-size: 15px; font-weight: 800;
+      box-shadow: 0 10px 20px rgba(44,35,71,.18);
+    }
+    .primary-btn:active { transform: scale(.985); }
+    .primary-btn:disabled { opacity: .65; cursor: wait; }
+    .privacy-tip { display: flex; gap: 6px; justify-content: center; margin: 12px 0 0; color: #aaa2ad; font-size: 10px; }
+    .pay-card { margin: 20px 0; padding: 18px; border-radius: 20px; background: #f4f0ff; border: 1px solid #eae3ff; }
+    .pay-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .pay-type { display: flex; align-items: center; gap: 11px; font-size: 14px; font-weight: 750; }
+    .pay-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: white; font-size: 20px; }
+    .pay-price { color: var(--purple); font-size: 28px; font-weight: 850; letter-spacing: -.04em; }
+    .pay-price small { font-size: 14px; }
+    .demo-banner { margin: 0 0 16px; padding: 10px 12px; border-radius: 12px; background: #fff6dc; color: #8c6a26; font-size: 11px; line-height: 1.55; }
+    .secondary-btn { width: 100%; min-height: 44px; margin-top: 8px; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 13px; }
+    .result-hero { padding: 5px 0 18px; text-align: center; }
+    .result-icon {
+      position: relative; display: grid; place-items: center; width: 86px; height: 86px; margin: 2px auto 15px;
+      border-radius: 28px; background: linear-gradient(145deg, #eee8ff, #fff0f4); font-size: 38px;
+      transform: rotate(-4deg); animation: pop .45s cubic-bezier(.2,.8,.2,1.2);
+    }
+    @keyframes pop { from { transform: scale(.5) rotate(-15deg); opacity: 0; } to { transform: scale(1) rotate(-4deg); opacity: 1; } }
+    .result-hero h2 { margin: 0 0 7px; font-size: 25px; }
+    .result-hero p { margin: 0; color: var(--muted); font-size: 12px; }
+    .contact-card { padding: 17px; border: 1px dashed #cfc3eb; border-radius: 18px; background: #fbf9ff; }
+    .contact-card label { display: block; margin-bottom: 7px; color: var(--muted); font-size: 11px; }
+    .contact-value { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .contact-value strong { min-width: 0; overflow-wrap: anywhere; font-size: 18px; }
+    .copy-btn { flex: 0 0 auto; border: 0; border-radius: 10px; padding: 8px 11px; background: #eae3fb; color: #6550b5; cursor: pointer; font-size: 12px; font-weight: 750; }
+    .result-remark { margin: 14px 2px 20px; color: #716976; font-size: 13px; line-height: 1.7; }
+    .rule-list { display: grid; gap: 15px; margin: 20px 0 24px; }
+    .rule-item { display: flex; gap: 12px; }
+    .rule-item b { display: grid; place-items: center; flex: 0 0 auto; width: 26px; height: 26px; border-radius: 9px; background: #eee9fa; color: var(--purple); font-size: 12px; }
+    .rule-item h3 { margin: 1px 0 4px; font-size: 14px; }
+    .rule-item p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .record-summary { margin: 16px 0; padding: 12px 14px; border-radius: 14px; background: #f6f2fb; color: #766b80; font-size: 12px; }
+    .record-list { display: grid; gap: 10px; margin-bottom: 18px; }
+    .record-item { padding: 14px; border: 1px solid #eee9ef; border-radius: 15px; }
+    .record-meta { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 7px; color: var(--muted); font-size: 10px; }
+    .record-type { color: var(--purple); font-weight: 800; }
+    .record-contact { margin: 0; overflow-wrap: anywhere; font-size: 14px; font-weight: 750; }
+    .record-remark { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .empty-state { padding: 36px 12px; text-align: center; color: var(--muted); }
+    .empty-state .empty-icon { margin-bottom: 10px; font-size: 38px; filter: grayscale(.25); }
+    .empty-state p { margin: 0; font-size: 13px; }
+    .danger-text { color: #b46b78; }
+    .toast {
+      position: fixed; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); z-index: 100;
+      max-width: calc(100% - 40px); padding: 11px 17px; border-radius: 999px;
+      background: rgba(37,31,45,.92); color: white; font-size: 12px; text-align: center;
+      opacity: 0; visibility: hidden; transform: translate(-50%, 12px); transition: .22s ease;
+      box-shadow: 0 8px 28px rgba(20,15,25,.2);
+    }
+    .toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+    @media (min-width: 600px) {
+      body { padding: 26px 0; }
+      .app { min-height: auto; border: 1px solid rgba(70,55,90,.07); border-radius: 34px; box-shadow: var(--shadow); }
+      .modal { align-items: center; padding: 24px; }
+      .sheet { border-radius: 28px; padding-bottom: 26px; }
+    }
+    @media (max-width: 350px) {
+      .app { padding-left: 12px; padding-right: 12px; }
+      .gender-grid { gap: 9px; }
+      .gender-card { padding-left: 10px; padding-right: 10px; }
+      .hero-sticker { width: 56px; height: 56px; font-size: 10px; }
+      .gender-card h3 { font-size: 18px; }
+      .action-btn { font-size: 13px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 20.2 4.2 13A5.2 5.2 0 0 1 12 6.4 5.2 5.2 0 0 1 19.8 13L12 20.2Z" fill="currentColor"/></svg></span>
+        <span>心动盲盒</span>
+      </div>
+      <nav class="nav-actions" aria-label="辅助功能">
+        <button class="text-btn" id="rulesBtn" type="button">玩法</button>
+        <button class="text-btn" id="recordsBtn" type="button">记录</button>
+      </nav>
+    </header>
+    <section class="hero" aria-labelledby="pageTitle">
+      <span class="eyebrow">MEET SOMEONE NEW</span>
+      <h1 id="pageTitle">拆开缘分，<br>遇见<span class="accent">心动信号</span></h1>
+      <p>1元起抽脱单盲盒，下一次心动也许就在这里。</p>
+      <div class="hero-sticker" aria-hidden="true">今日宜<br>认识TA</div>
+    </section>
+    <section aria-labelledby="chooseTitle">
+      <div class="section-heading"><h2 id="chooseTitle">选择你的心动方向</h2><span>先投入，再相遇</span></div>
+      <div class="gender-grid">
+        <article class="gender-card male">
+          <div class="gender-tag"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10" cy="14" r="6" stroke="currentColor" stroke-width="2"/><path d="m14.5 9.5 5-5M15 4.5h4.5V9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>MALE BOX</div>
+          <div class="gender-visual" aria-hidden="true"><span class="halo"></span><span class="mini-heart">💙</span>
+            <svg viewBox="0 0 100 100" fill="none"><path d="M25 92c1-20 11-30 25-30s24 10 25 30" fill="#82b7df"/><circle cx="50" cy="40" r="22" fill="#f7c9a9"/><path d="M28 41C25 20 39 12 52 13c16 0 24 11 21 29-5-3-8-9-9-15-9 7-21 9-36 8v6h-1Z" fill="#315879"/><path d="M42 45h2M57 45h2" stroke="#563e3b" stroke-width="3" stroke-linecap="round"/><path d="M45 53c3 2 7 2 10 0" stroke="#b57467" stroke-width="2" stroke-linecap="round"/><path d="m50 65-7 9 7 6 7-6-7-9Z" fill="#fff"/></svg>
+          </div>
+          <h3>男生盲盒</h3><p class="gender-desc">真诚有趣的他<br><span class="pool-count" id="malePoolCount">云端读取中…</span></p>
+          <div class="card-actions"><button class="action-btn deposit-btn" type="button" data-deposit="male">＋ 投入</button><button class="action-btn draw-btn" type="button" data-draw="male">抽取 <span class="price">¥1.50</span></button></div>
+        </article>
+        <article class="gender-card female">
+          <div class="gender-tag"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="6" stroke="currentColor" stroke-width="2"/><path d="M12 14v7M8.5 18h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>FEMALE BOX</div>
+          <div class="gender-visual" aria-hidden="true"><span class="halo"></span><span class="mini-heart">💗</span>
+            <svg viewBox="0 0 100 100" fill="none"><path d="M24 92c2-20 12-30 26-30s24 10 26 30" fill="#e89bb1"/><path d="M27 50C21 23 33 11 50 11s30 12 24 43l-7 16H33l-6-20Z" fill="#854c61"/><circle cx="50" cy="40" r="22" fill="#f7c9a9"/><path d="M28 38C27 20 39 12 52 13c14 1 23 10 22 27-11-2-20-8-25-16-4 7-11 11-21 14Z" fill="#854c61"/><path d="M41 45h2M58 45h2" stroke="#563e3b" stroke-width="3" stroke-linecap="round"/><path d="M45 53c3 2 7 2 10 0" stroke="#b57467" stroke-width="2" stroke-linecap="round"/><path d="m50 65-7 9 7 6 7-6-7-9Z" fill="#fff"/></svg>
+          </div>
+          <h3>女生盲盒</h3><p class="gender-desc">温柔闪亮的她<br><span class="pool-count" id="femalePoolCount">云端读取中…</span></p>
+          <div class="card-actions"><button class="action-btn deposit-btn" type="button" data-deposit="female">＋ 投入</button><button class="action-btn draw-btn" type="button" data-draw="female">抽取 <span class="price">¥2.00</span></button></div>
+        </article>
+      </div>
+    </section>
+    <section class="how-it-works" aria-label="三步玩法">
+      <div class="step"><b><span class="step-num">1</span>投入</b><span>留下联系方式</span></div>
+      <div class="step"><b><span class="step-num">2</span>抽取</b><span>支付开启盲盒</span></div>
+      <div class="step"><b><span class="step-num">3</span>认识</b><span>礼貌开启对话</span></div>
+    </section>
+    <p class="footer-note">仅限成年人使用 · 尊重彼此意愿 · 注意保护隐私<br>所有访客共享云端奖池 · 抽中即销毁 · 当前支付为模拟</p>
+  </main>
+  <div class="modal" id="depositModal" aria-hidden="true"><div class="backdrop" data-close="depositModal"></div><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="depositTitle">
+    <div class="grabber"></div><button class="close-btn" type="button" aria-label="关闭" data-close="depositModal">×</button>
+    <p class="sheet-kicker" id="depositKicker">PUT YOURSELF OUT THERE</p><h2 id="depositTitle">投入男生盲盒</h2><p class="sheet-subtitle">留下一点关于你的线索，等有缘人来开启。</p>
+    <form id="depositForm">
+      <div class="form-group"><label class="form-label" for="contact">联系方式 <span>必填</span></label><input class="field" id="contact" name="contact" type="text" maxlength="50" autocomplete="off" placeholder="微信号 / 手机号 / 其他联系方式" required></div>
+      <div class="form-group"><label class="form-label" for="remark">备注留言 <span id="remarkCount">0 / 80</span></label><textarea class="field" id="remark" name="remark" maxlength="80" placeholder="介绍一下自己，或写下一句想说的话…"></textarea></div>
+      <label class="consent"><input id="adultConsent" type="checkbox" required><span>我已年满 18 周岁，并同意将联系方式和留言上传至所有访客共享的奖池，供其他访客抽取。请勿填写身份证、住址等敏感信息。</span></label>
+      <button class="primary-btn" id="depositSubmitBtn" type="submit">确认投入</button><p class="privacy-tip">🌐 信息将进入云端公共奖池，被抽中后立即删除</p>
+    </form>
+  </section></div>
+  <div class="modal" id="paymentModal" aria-hidden="true"><div class="backdrop" data-close="paymentModal"></div><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="paymentTitle">
+    <div class="grabber"></div><button class="close-btn" type="button" aria-label="关闭" data-close="paymentModal">×</button>
+    <p class="sheet-kicker">OPEN YOUR LUCK</p><h2 id="paymentTitle">开启一份心动</h2><p class="sheet-subtitle">确认本次抽取信息，缘分即将揭晓。</p>
+    <div class="pay-card"><div class="pay-row"><div class="pay-type"><span class="pay-icon" id="payIcon">💙</span><span id="payType">男生盲盒 × 1</span></div><div class="pay-price"><small>¥</small><span id="payPrice">1.50</span></div></div></div>
+    <p class="demo-banner">支付仍为模拟流程，不会真实扣款；确认后会从所有访客共享的云端奖池抽取，抽中立即销毁。</p>
+    <button class="primary-btn" id="confirmPayBtn" type="button">模拟支付 ¥1.50</button><button class="secondary-btn" type="button" data-close="paymentModal">再想想</button>
+  </section></div>
+  <div class="modal" id="resultModal" aria-hidden="true"><div class="backdrop" data-close="resultModal"></div><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="grabber"></div><button class="close-btn" type="button" aria-label="关闭" data-close="resultModal">×</button>
+    <div class="result-hero"><div class="result-icon" id="resultIcon">💌</div><h2 id="resultTitle">抽到一份心动！</h2><p>该联系方式已从所有访客共享的奖池移除，不会再次被抽取</p></div>
+    <div class="contact-card"><label>TA 的联系方式</label><div class="contact-value"><strong id="resultContact"></strong><button class="copy-btn" id="copyContactBtn" type="button">复制</button></div></div>
+    <p class="result-remark" id="resultRemark"></p><button class="primary-btn" type="button" data-close="resultModal">收下这份心动</button>
+  </section></div>
+  <div class="modal" id="rulesModal" aria-hidden="true"><div class="backdrop" data-close="rulesModal"></div><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+    <div class="grabber"></div><button class="close-btn" type="button" aria-label="关闭" data-close="rulesModal">×</button>
+    <p class="sheet-kicker">HOW IT WORKS</p><h2 id="rulesTitle">心动玩法说明</h2>
+    <div class="rule-list">
+      <div class="rule-item"><b>1</b><div><h3>投入你的信息</h3><p>选择男生或女生盲盒，填写联系方式和一句留言。信息会上传至所有访客共享的云端奖池。</p></div></div>
+      <div class="rule-item"><b>2</b><div><h3>只抽现有联系方式</h3><p>抽男生为 1.50 元/次，抽女生为 2.00 元/次。云端奖池为空时不能抽取；抽中后由数据库立即删除，多人同时抽取也不会重复。本页面不真实收费。</p></div></div>
+      <div class="rule-item"><b>3</b><div><h3>尊重每一次相遇</h3><p>添加对方时请说明来意，不骚扰、不欺骗。若对方不愿交流，请立即停止联系。</p></div></div>
+      <div class="rule-item"><b>4</b><div><h3>保护个人隐私</h3><p>仅限成年人使用。不要填写或索取身份证号、银行卡、详细住址等敏感信息。</p></div></div>
+    </div><button class="primary-btn" type="button" data-close="rulesModal">我知道啦</button>
+  </section></div>
+  <div class="modal" id="recordsModal" aria-hidden="true"><div class="backdrop" data-close="recordsModal"></div><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="recordsTitle">
+    <div class="grabber"></div><button class="close-btn" type="button" aria-label="关闭" data-close="recordsModal">×</button>
+    <p class="sheet-kicker">ON THIS DEVICE</p><h2 id="recordsTitle">我的盲盒记录</h2><p class="sheet-subtitle">抽取记录仅保存在当前浏览器，奖池则由所有访客共享。</p>
+    <div class="record-summary" id="recordSummary">共 0 条记录</div><div class="record-list" id="recordList"></div><button class="secondary-btn danger-text" id="clearRecordsBtn" type="button" hidden>清空本机记录</button>
+  </section></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    (() => {
+      "use strict";
+      const CONFIG = { male: { name: "男生", price: "1.50", icon: "💙" }, female: { name: "女生", price: "2.00", icon: "💗" } };
+      const STORAGE_KEY = "heart_blind_box_demo_records_v1";
+      const SUPABASE_URL = "https://fkwmkhtqwlspczwgtvvo.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_fh-ir5P3mBv0qrfiYy6DLg_vqsWfsMm";
+      let selectedGender = "male";
+      let latestContact = "";
+      let records = loadRecords();
+      let lastFocusedElement = null;
+      let toastTimer = null;
+      const $ = (selector) => document.querySelector(selector);
+      const $$ = (selector) => document.querySelectorAll(selector);
+      function loadRecords() {
+        try { const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); return Array.isArray(value) ? value.slice(0, 30) : []; }
+        catch (_) { return []; }
+      }
+      async function callPoolApi(name, params = {}) {
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), 12000);
+        try {
+          const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
+            method: "POST",
+            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json" },
+            body: JSON.stringify(params), signal: controller.signal
+          });
+          const data = await response.json().catch(() => null);
+          if (!response.ok) throw new Error(data?.message || "云端奖池请求失败");
+          return data;
+        } catch (error) {
+          if (error.name === "AbortError") throw new Error("连接云端奖池超时，请稍后重试");
+          if (error instanceof TypeError) throw new Error("无法连接云端奖池，请检查网络");
+          throw error;
+        } finally { window.clearTimeout(timeout); }
+      }
+      async function fetchPoolCounts() {
+        const data = await callPoolApi("get_blind_box_pool_counts");
+        const counts = { male: 0, female: 0 };
+        (Array.isArray(data) ? data : []).forEach((item) => { if (CONFIG[item.gender]) counts[item.gender] = Number(item.total) || 0; });
+        return counts;
+      }
+      async function updatePoolCounts() {
+        try {
+          const counts = await fetchPoolCounts();
+          ["male", "female"].forEach((gender) => { $(`#${gender}PoolCount`).textContent = `共享奖池 ${counts[gender]} 份`; });
+          return counts;
+        } catch (error) {
+          ["male", "female"].forEach((gender) => { $(`#${gender}PoolCount`).textContent = "云端连接失败"; });
+          showToast(error.message);
+          return null;
+        }
+      }
+      function saveRecords() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records.slice(0, 30))); }
+        catch (_) { showToast("浏览器未允许本地存储，本次记录可能不会保留"); }
+      }
+      function showToast(message) {
+        const toast = $("#toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+      }
+      function openModal(id) {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        lastFocusedElement = document.activeElement;
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        window.setTimeout(() => {
+          const target = modal.querySelector("input:not([type='checkbox']), textarea, button");
+          if (target) target.focus({ preventScroll: true });
+        }, 240);
+      }
+      function closeModal(id) {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        if (id === "paymentModal" && $("#confirmPayBtn").disabled) return;
+        modal.classList.remove("open");
+        modal.setAttribute("aria-hidden", "true");
+        if (!document.querySelector(".modal.open")) document.body.style.overflow = "";
+        if (lastFocusedElement && typeof lastFocusedElement.focus === "function") lastFocusedElement.focus({ preventScroll: true });
+      }
+      function formatTime(iso) {
+        const date = new Date(iso);
+        if (Number.isNaN(date.getTime())) return "刚刚";
+        return date.toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
+      }
+      function renderRecords() {
+        const list = $("#recordList");
+        list.replaceChildren();
+        $("#recordSummary").textContent = `共 ${records.length} 条记录 · 仅保存在本机`;
+        $("#clearRecordsBtn").hidden = records.length === 0;
+        if (!records.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          const icon = document.createElement("div");
+          icon.className = "empty-icon";
+          icon.textContent = "📭";
+          const text = document.createElement("p");
+          text.textContent = "还没有记录，去投入或抽取一个盲盒吧";
+          empty.append(icon, text);
+          list.appendChild(empty);
+          return;
+        }
+        records.forEach((record) => {
+          const item = document.createElement("article");
+          item.className = "record-item";
+          const meta = document.createElement("div");
+          meta.className = "record-meta";
+          const type = document.createElement("span");
+          type.className = "record-type";
+          type.textContent = `${record.action === "deposit" ? "投入" : "抽取"} · ${CONFIG[record.gender]?.name || ""}盲盒`;
+          const time = document.createElement("time");
+          time.textContent = formatTime(record.createdAt);
+          meta.append(type, time);
+          const contact = document.createElement("p");
+          contact.className = "record-contact";
+          contact.textContent = record.contact || "未留下联系方式";
+          item.append(meta, contact);
+          if (record.remark) {
+            const remark = document.createElement("p");
+            remark.className = "record-remark";
+            remark.textContent = record.remark;
+            item.appendChild(remark);
+          }
+          list.appendChild(item);
+        });
+      }
+      updatePoolCounts();
+      $$(`[data-deposit]`).forEach((button) => {
+        button.addEventListener("click", () => {
+          selectedGender = button.dataset.deposit;
+          const config = CONFIG[selectedGender];
+          $("#depositTitle").textContent = `投入${config.name}盲盒`;
+          $("#depositKicker").textContent = selectedGender === "male" ? "HELLO, NICE TO MEET YOU" : "A LITTLE NOTE FROM YOU";
+          $("#depositForm").reset();
+          $("#remarkCount").textContent = "0 / 80";
+          openModal("depositModal");
+        });
+      });
+      $$(`[data-draw]`).forEach((button) => {
+        button.addEventListener("click", async () => {
+          const gender = button.dataset.draw;
+          const config = CONFIG[gender];
+          const originalContent = button.innerHTML;
+          button.disabled = true;
+          button.textContent = "读取云端…";
+          try {
+            const counts = await fetchPoolCounts();
+            const availableCount = counts[gender];
+            if (!availableCount) { showToast(`${config.name}共享奖池为空，请先投入联系方式`); updatePoolCounts(); return; }
+            selectedGender = gender;
+            $("#payIcon").textContent = config.icon;
+            $("#payType").textContent = `${config.name}盲盒 × 1 · 共享 ${availableCount} 份`;
+            $("#payPrice").textContent = config.price;
+            const payButton = $("#confirmPayBtn");
+            payButton.disabled = false;
+            payButton.textContent = `模拟支付 ¥${config.price}`;
+            openModal("paymentModal");
+          } catch (error) { showToast(error.message); }
+          finally { button.disabled = false; button.innerHTML = originalContent; }
+        });
+      });
+      $("#remark").addEventListener("input", (event) => { $("#remarkCount").textContent = `${event.target.value.length} / 80`; });
+      $("#depositForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const contact = $("#contact").value.trim();
+        const remark = $("#remark").value.trim();
+        const gender = selectedGender;
+        const submitButton = $("#depositSubmitBtn");
+        if (!contact) { $("#contact").focus(); showToast("请先填写联系方式"); return; }
+        if (!$("#adultConsent").checked) { $("#adultConsent").focus(); showToast("请确认年龄与公共奖池展示说明"); return; }
+        submitButton.disabled = true;
+        submitButton.textContent = "正在上传到共享奖池…";
+        try {
+          const remoteId = await callPoolApi("deposit_blind_box", { p_gender: gender, p_contact: contact, p_remark: remark });
+          records.unshift({ action: "deposit", id: remoteId, gender, contact, remark, createdAt: new Date().toISOString() });
+          records = records.slice(0, 30);
+          saveRecords();
+          closeModal("depositModal");
+          const counts = await updatePoolCounts();
+          const countText = counts ? `，现有 ${counts[gender]} 份` : "";
+          showToast(`已投入${CONFIG[gender].name}共享奖池${countText}`);
+        } catch (error) { showToast(error.message); }
+        finally { submitButton.disabled = false; submitButton.textContent = "确认投入"; }
+      });
+      $("#confirmPayBtn").addEventListener("click", async () => {
+        const payButton = $("#confirmPayBtn");
+        const gender = selectedGender;
+        const config = CONFIG[gender];
+        payButton.disabled = true;
+        payButton.textContent = "正在从共享奖池抽取…";
+        try {
+          const rows = await callPoolApi("draw_blind_box", { p_gender: gender });
+          const result = Array.isArray(rows) ? rows[0] : null;
+          if (!result) {
+            payButton.disabled = false;
+            closeModal("paymentModal");
+            updatePoolCounts();
+            showToast(`${config.name}共享奖池已空，本次未产生抽取`);
+            return;
+          }
+          latestContact = result.contact;
+          $("#resultIcon").textContent = config.icon;
+          $("#resultContact").textContent = result.contact;
+          $("#resultRemark").textContent = result.remark || "TA 没有留下备注。";
+          records.unshift({ action: "draw", id: result.entry_id, gender, contact: result.contact, remark: result.remark, createdAt: new Date().toISOString() });
+          records = records.slice(0, 30);
+          saveRecords();
+          await updatePoolCounts();
+          payButton.disabled = false;
+          closeModal("paymentModal");
+          openModal("resultModal");
+        } catch (error) {
+          payButton.disabled = false;
+          payButton.textContent = `重新模拟支付 ¥${config.price}`;
+          showToast(error.message);
+        }
+      });
+      $("#copyContactBtn").addEventListener("click", async () => {
+        if (!latestContact) return;
+        try { await navigator.clipboard.writeText(latestContact); showToast("联系方式已复制"); }
+        catch (_) {
+          const input = document.createElement("textarea");
+          input.value = latestContact;
+          input.style.position = "fixed";
+          input.style.opacity = "0";
+          document.body.appendChild(input);
+          input.select();
+          const copied = document.execCommand("copy");
+          input.remove();
+          showToast(copied ? "联系方式已复制" : "请长按联系方式手动复制");
+        }
+      });
+      $("#rulesBtn").addEventListener("click", () => openModal("rulesModal"));
+      $("#recordsBtn").addEventListener("click", () => { renderRecords(); openModal("recordsModal"); });
+      $("#clearRecordsBtn").addEventListener("click", () => {
+        if (!window.confirm("确定清空当前浏览器中的全部演示记录吗？")) return;
+        records = [];
+        saveRecords();
+        renderRecords();
+        showToast("本机记录已清空");
+      });
+      $$(`[data-close]`).forEach((element) => { element.addEventListener("click", () => closeModal(element.dataset.close)); });
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        const openModals = document.querySelectorAll(".modal.open");
+        const topModal = openModals[openModals.length - 1];
+        if (topModal) closeModal(topModal.id);
+      });
+    })();
+  </script>
+</body>
+</html>
